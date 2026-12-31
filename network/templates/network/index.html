@@ -1,0 +1,70 @@
+{% extends "network/layout.html" %}
+
+{% block title %}All Posts · Network{% endblock %}
+
+{% block body %}
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Community feed</p>
+            <h1>All Posts</h1>
+            <p class="page-subtitle">See what everyone is talking about.</p>
+        </div>
+    </div>
+
+    <div class="feed-layout">
+        {% if user.is_authenticated %}
+            <section class="composer card" aria-labelledby="composer-title">
+                <div class="composer-head">
+                    <span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+                    <h2 id="composer-title">New Post</h2>
+                </div>
+
+                <form id="new-post-form"
+                      class="composer-form"
+                      data-create-url="{% url 'api_create_post' %}"
+                      data-feed-url="{% url 'index' %}">
+                    {% csrf_token %}
+                    <label class="sr-only" for="new-post-content">Post text</label>
+                    <textarea id="new-post-content"
+                              name="content"
+                              rows="3"
+                              placeholder="What's on your mind, {{ user.username }}?"
+                              aria-describedby="composer-error"
+                              required></textarea>
+                    <div class="form-row">
+                        <p class="form-error" id="composer-error" role="alert" hidden></p>
+                        <button class="btn btn-primary" type="submit" id="new-post-submit">Post</button>
+                    </div>
+                </form>
+            </section>
+        {% else %}
+            <section class="guest-banner card" aria-label="Join Network">
+                <div class="guest-banner-icon" aria-hidden="true">✦</div>
+                <div>
+                    <h2>Join the conversation</h2>
+                    <p>
+                        <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a>
+                        or <a href="{% url 'register' %}?next={{ request.path|urlencode }}">create an account</a>
+                        to post, like, and follow people.
+                    </p>
+                </div>
+            </section>
+        {% endif %}
+
+        <div id="posts-list" class="posts-list" data-page="{{ page_obj.number }}">
+            {% for post in page_obj %}
+                {% include "network/_post_card.html" %}
+            {% empty %}
+                <div class="empty-state card" id="empty-state">
+                    <div class="empty-icon" aria-hidden="true">✦</div>
+                    <h2>No posts yet</h2>
+                    <p>Be the first to share something with the community.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            {% include "network/_pagination.html" %}
+        {% endif %}
+    </div>
+{% endblock %}

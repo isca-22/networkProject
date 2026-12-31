@@ -1,0 +1,37 @@
+{% extends "network/layout.html" %}
+
+{% block title %}Following · Network{% endblock %}
+
+{% block body %}
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Your feed</p>
+            <h1>Following</h1>
+            <p class="page-subtitle">The latest posts from people you follow.</p>
+        </div>
+    </div>
+
+    <div class="feed-layout">
+        <div id="posts-list" class="posts-list" data-page="{{ page_obj.number }}">
+            {% for post in page_obj %}
+                {% include "network/_post_card.html" %}
+            {% empty %}
+                <div class="empty-state card">
+                    <div class="empty-icon" aria-hidden="true">✦</div>
+                    {% if followed_count %}
+                        <h2>Nothing here yet</h2>
+                        <p>People you follow haven't posted anything yet. Check back soon.</p>
+                    {% else %}
+                        <h2>Your feed is waiting</h2>
+                        <p>You aren't following anyone yet. Find people in All Posts and follow them to see their posts here.</p>
+                        <a class="btn btn-primary" href="{% url 'index' %}">Discover posts</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            {% include "network/_pagination.html" %}
+        {% endif %}
+    </div>
+{% endblock %}

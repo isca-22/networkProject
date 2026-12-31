@@ -1,0 +1,44 @@
+{% comment %}
+Reusable post card. It expects:
+  - post: annotated Post (like_count, liked_by_me)
+  - user: the request user
+The matching client-side markup lives in static/network/network.js.
+{% endcomment %}
+<article class="post-card card"
+         data-post-id="{{ post.id }}"
+         data-can-edit="{% if user.is_authenticated and post.author_id == user.id %}true{% else %}false{% endif %}"
+         data-like-url="{% url 'api_like_post' post.id %}"
+         data-edit-url="{% url 'api_edit_post' post.id %}">
+    <header class="post-header">
+        <a class="post-author" href="{% url 'profile' post.author.username %}">
+            <span class="avatar avatar-sm" aria-hidden="true">{{ post.author.username|slice:":1"|upper }}</span>
+            <span class="post-author-name">{{ post.author.username }}</span>
+        </a>
+        <time class="post-time" datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"M j, Y, g:i a" }}</time>
+    </header>
+
+    <div class="post-body">
+        <p class="post-content">{{ post.content }}</p>
+        <span class="edited-badge"{% if not post.was_edited %} hidden{% endif %}>Edited</span>
+        <p class="post-error" role="alert" hidden></p>
+    </div>
+
+    <footer class="post-footer">
+        <button type="button"
+                class="like-button{% if post.liked_by_me %} liked{% endif %}"
+                data-post-id="{{ post.id }}"
+                data-like-url="{% url 'api_like_post' post.id %}"
+                data-liked="{{ post.liked_by_me|yesno:'true,false' }}"
+                aria-pressed="{{ post.liked_by_me|yesno:'true,false' }}"
+                aria-label="{% if post.liked_by_me %}Unlike this post{% else %}Like this post{% endif %}"
+                {% if not user.is_authenticated %}disabled title="Log in to like posts"{% endif %}>
+            <span class="like-icon" aria-hidden="true">♥</span>
+            <span class="like-count">{{ post.like_count }}</span>
+            <span class="like-label">{% if post.liked_by_me %}Liked{% else %}Like{% endif %}</span>
+        </button>
+
+        {% if user.is_authenticated and post.author_id == user.id %}
+            <button type="button" class="post-action edit-button">Edit</button>
+        {% endif %}
+    </footer>
+</article>

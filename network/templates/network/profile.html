@@ -1,0 +1,82 @@
+{% extends "network/layout.html" %}
+
+{% block title %}{{ profile_user.username }} · Network{% endblock %}
+
+{% block body %}
+    <section class="profile-card card" aria-labelledby="profile-username">
+        <div class="profile-cover" aria-hidden="true"></div>
+
+        <div class="profile-body">
+            <div class="profile-top">
+                <div class="profile-identity">
+                    <span class="avatar avatar-lg" aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>
+                    <div class="profile-name">
+                        <p class="eyebrow">Profile</p>
+                        <h1 id="profile-username">{{ profile_user.username }}</h1>
+                        {% if is_own_profile %}
+                            <p class="profile-meta">This is you</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="profile-controls">
+                    {% if is_own_profile %}
+                        <span class="badge">Your profile</span>
+                    {% elif user.is_authenticated %}
+                        <button type="button"
+                                class="btn follow-button{% if is_following %} is-following{% endif %}"
+                                data-follow-url="{% url 'api_follow_user' profile_user.username %}"
+                                data-username="{{ profile_user.username }}"
+                                data-following="{{ is_following|yesno:'true,false' }}"
+                                aria-pressed="{{ is_following|yesno:'true,false' }}">
+                            {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                        </button>
+                    {% else %}
+                        <a class="btn btn-primary" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to follow</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <dl class="profile-stats">
+                <div class="stat">
+                    <dt>Followers</dt>
+                    <dd id="followers-count">{{ followers_count }}</dd>
+                </div>
+                <div class="stat">
+                    <dt>Following</dt>
+                    <dd id="following-count">{{ following_count }}</dd>
+                </div>
+                <div class="stat">
+                    <dt>Posts</dt>
+                    <dd id="posts-count">{{ posts|length }}</dd>
+                </div>
+            </dl>
+
+            <p class="form-error profile-error" id="follow-error" role="alert" hidden></p>
+        </div>
+    </section>
+
+    <section class="profile-posts" aria-labelledby="profile-posts-title">
+        <div class="section-heading">
+            <h2 id="profile-posts-title">Posts by {{ profile_user.username }}</h2>
+            {% if posts %}<span class="count-pill">{{ posts|length }}</span>{% endif %}
+        </div>
+
+        <div class="posts-list" id="profile-posts-list">
+            {% for post in posts %}
+                {% include "network/_post_card.html" %}
+            {% empty %}
+                <div class="empty-state card">
+                    <div class="empty-icon" aria-hidden="true">✦</div>
+                    <h2>No posts yet</h2>
+                    {% if is_own_profile %}
+                        <p>You haven't posted anything yet. Head over to All Posts to share your first thought.</p>
+                        <a class="btn btn-primary" href="{% url 'index' %}">Write a post</a>
+                    {% else %}
+                        <p>{{ profile_user.username }} hasn't posted anything yet.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

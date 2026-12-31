@@ -1,0 +1,79 @@
+{% extends "network/layout.html" %}
+
+{% block title %}Register · Network{% endblock %}
+
+{% block body %}
+    <div class="auth-wrap">
+        <section class="auth-card card" aria-labelledby="register-title">
+            <div class="auth-heading">
+                <span class="brand-mark brand-mark-lg" aria-hidden="true">N</span>
+                <div>
+                    <p class="eyebrow">Join Network</p>
+                    <h1 id="register-title">Create Account</h1>
+                </div>
+            </div>
+
+            {% if message %}
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            {% endif %}
+
+            <form action="{% url 'register' %}" method="post" class="auth-form">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <div class="field">
+                    <label for="register-username">Username</label>
+                    <input id="register-username"
+                           class="form-control"
+                           type="text"
+                           name="username"
+                           value="{{ username|default:'' }}"
+                           placeholder="Choose a username"
+                           autocomplete="username"
+                           autofocus
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="register-email">Email address</label>
+                    <input id="register-email"
+                           class="form-control"
+                           type="email"
+                           name="email"
+                           value="{{ email|default:'' }}"
+                           placeholder="you@example.com"
+                           autocomplete="email">
+                </div>
+
+                <div class="field">
+                    <label for="register-password">Password</label>
+                    <input id="register-password"
+                           class="form-control"
+                           type="password"
+                           name="password"
+                           placeholder="Choose a password"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="register-confirmation">Confirm password</label>
+                    <input id="register-confirmation"
+                           class="form-control"
+                           type="password"
+                           name="confirmation"
+                           placeholder="Repeat your password"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+                <button class="btn btn-primary btn-block" type="submit">Register</button>
+            </form>
+
+            <p class="auth-alt">
+                Already have an account?
+                <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log In here.</a>
+            </p>
+        </section>
+    </div>
+{% endblock %}
